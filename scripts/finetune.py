@@ -9,7 +9,7 @@ When to fine-tune instead of retrain:
   - You added a NEW class to the dataset
 
 Fine-tuning tips:
-  - Use fewer epochs (10–30 is usually enough)
+  - Use fewer epochs (10-30 is usually enough)
   - Use a lower learning rate (lr0=0.001 instead of default 0.01)
   - Make sure your dataset.yaml still points to the right folders
 """
