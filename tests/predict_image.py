@@ -1,22 +1,39 @@
 """
 Quick single-image inference — test before webcam.
-Usage:
-    python scripts/predict_image.py path/to/image.jpg
+Edit IMAGE_PATH below to choose the input image.
 """
-import sys
+
 import cv2
 from ultralytics import YOLO
 
 
+# --- Set image path
+IMAGE_PATH = "test.jpg"
+
+# --- Load model
+model = YOLO("runs/visual/weights/best.pt")
+
+
 def predict(image_path: str):
-    visual = YOLO("weights/insect_visual.pt")
-    results = visual(image_path, conf=0.4)[0]
+    # Read image
+    img = cv2.imread(image_path)
+
+    if img is None:
+        raise ValueError(f"Could not read image: {image_path}")
+
+    # Run inference
+    results = model(img, conf=0.4, verbose=False)[0]
+
+    # Draw predictions
     annotated = results.plot()
-    cv2.imshow("Prediction", annotated)
+
+    # Show result
+    cv2.imshow("YOLO Prediction", annotated)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
 
+    return results, annotated
 
-if __name__ == "__main__":
-    img = sys.argv[1] if len(sys.argv) > 1 else "test.jpg"
-    predict(img)
+
+# --- Run
+predict(IMAGE_PATH)
