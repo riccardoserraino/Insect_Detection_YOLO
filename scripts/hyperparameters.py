@@ -29,6 +29,7 @@ search_space = {
 
     # --- Regularization
     "dropout": (0.0, 0.3),       # helps small datasets
+
 }
 
 # --- Tuning execution
