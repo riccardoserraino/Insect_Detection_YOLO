@@ -8,7 +8,7 @@ import easyocr
 from ultralytics import YOLO
 
 
-# --- Settings 
+# --- Settings
 IMAGE_PATH = "test.jpg"
 TEXT_CLASS = "TEXT"             # Class name that triggers easyocr
 

@@ -9,7 +9,7 @@ from ultralytics import YOLO
 BASE_WEIGHTS = "yolo11n.pt"      # or "weights/visual_best.pt" for fine-tuning
 DATA         = "datasets/visual.yaml"
 
-EPOCHS       = 1                 
+EPOCHS       = 1
 IMGSZ        = 640
 BATCH        = 16
 DEVICE       = "0"
