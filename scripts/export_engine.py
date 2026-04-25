@@ -4,7 +4,7 @@ export_engine.py — export YOLO model directly to TensorRT engine
 
 from ultralytics import YOLO
 
-MODEL_PATH = "runs/visual/weights/best.pt"
+MODEL_PATH = "runs/v2/weights/best.pt"  # change version name
 
 model = YOLO(MODEL_PATH)
 

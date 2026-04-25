@@ -1,5 +1,5 @@
 """
-tune_visual.py — realistic hyperparameter tuning for YOLO insect detector
+hyperparameters.py — realistic hyperparameter tuning for YOLO insect detector
 """
 
 from ultralytics import YOLO
@@ -7,7 +7,7 @@ from ultralytics import YOLO
 # --- Base model
 
 BASE_WEIGHTS = "yolo11n.pt"
-DATA         = "datasets/visual.yaml"
+DATA         = "datasets/dataset.yaml"  # change path to dataset.yaml path
 
 model = YOLO(BASE_WEIGHTS)
 
@@ -47,7 +47,7 @@ results = model.tune(
     val=True,               # evaluate each trial
 
     device="0",
-    name="tune_visual_exp",
+    name="tune_v2_exp",     # if new experiment change version
 
     resume=True,            # continue if interrupted
 )

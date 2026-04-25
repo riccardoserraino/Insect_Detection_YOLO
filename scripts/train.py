@@ -1,5 +1,5 @@
 """
-train_visual.py — train or fine-tune the YOLO visual insect detector.
+train.py — train or fine-tune the YOLO visual insect detector.
 """
 
 from ultralytics import YOLO
@@ -7,7 +7,7 @@ from ultralytics import YOLO
 # --- Settings
 
 BASE_WEIGHTS = "yolo11n.pt"      # or "weights/visual_best.pt" for fine-tuning
-DATA         = "datasets/visual.yaml"
+DATA         = "datasets/dataset.yaml"      # change path to dataset.yaml path
 
 EPOCHS       = 1
 IMGSZ        = 640
@@ -75,9 +75,9 @@ model.train(
     save_period=SAVE_PERIOD,     # intermediate checkpoints
     plots=PLOTS,                 # saves loss/mAP curves in runs/
 
-    name="visual",
+    name="v2",                   # change version name
     project="runs",
 )
 
 print("Done.")
-print("Best weights → runs/visual/weights/best.pt")
+print("Best weights → runs/v2/weights/best.pt")     # change version name
