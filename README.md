@@ -72,26 +72,20 @@ chmod +x setup.sh
 
 ### Hyperparameter Search
 ```bash
-python3 scripts/hyperparameters.py
+python3 scripts/tune.py
 ```
 
 ### Train
 ```bash
-python3 scripts/train.py
+python scripts/train.py
 ```
 
-### Inference — single image
+### Inference
 ```bash
-python3 tests/predict.py
-```
-
-### Inference — live webcam
-```bash
-python3 tests/webcam.py
+python tests/<test_script>.py
 ```
 
 ### Export
 ```bash
-python3 scripts/export_onnx.py
-python3 scripts/export_engine.py
+python scripts/<export_type>.py
 ```
