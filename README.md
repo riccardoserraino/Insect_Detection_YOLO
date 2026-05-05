@@ -24,18 +24,16 @@ When a **text** region is detected, **EasyOCR** is triggered to read it and re-c
 INSEC.../
 │
 ├── datasets/
-│   └── visual/
-│       ├── train/
-│       ├── valid/
-│       ├── test/
-│       ├── visual.yaml
-│       └── README.dataset.txt
+│   ├── version1.zip
+│   └── test/
+│       ├── video1/
+│       ├── img1/
+|       └── ...
 │
 ├── scripts/
 │   ├── train.py               # Fine-tune YOLOv11 on custom dataset
-│   ├── hyperparameters.py     # Automated hyperparameter search
-│   ├── export_onnx.py         # Export model to ONNX format
-│   └── export_engine.py       # Export model to TensorRT engine
+│   ├── tune.py                # Automated hyperparameter search
+│   └── export_onnx.py         # Export model to ONNX format
 │
 ├── tests/
 │   ├── predict.py             # Single image inference + EasyOCR
@@ -68,11 +66,10 @@ chmod +x setup.sh
 ---
 
 ## Usage
-**Note that**: the steps in the usage guide are simplified and starting modelection must be made running hyperparameter.py across several yolo model version and the final choice has to be carried out with respect to the real world application. 
 
 ### Hyperparameter Search
 ```bash
-python3 scripts/tune.py
+python scripts/tune.py
 ```
 
 ### Train
@@ -82,10 +79,10 @@ python scripts/train.py
 
 ### Inference
 ```bash
-python tests/<test_script>.py
+python tests/test_script.py
 ```
 
 ### Export
 ```bash
-python scripts/<export_type>.py
+python scripts/export_onnx.py
 ```

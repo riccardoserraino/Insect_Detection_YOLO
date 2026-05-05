@@ -24,7 +24,7 @@ INSECT_KEYWORDS = {
 }
 
 model  = YOLO("weights/best_n.pt")
-reader = easyocr.Reader(["en"])
+reader = easyocr.Reader(["en"], gpu=False)
 
 
 def classify_text(raw_text: str) -> str:
@@ -116,17 +116,7 @@ def predict(image_path: str):
             ocr_class = classify_text(raw_text)
             ocr_labels.append((box, raw_text, ocr_class))
         detections.append((class_name, float(conf), ocr_class))
-
-    for box, _, insect_class in ocr_labels:
-        x1, y1, x2, y2 = map(int, box)
-        label = insect_class.upper()
-        scale, thick = 2.5, 3
-        (w, h), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
-        cv2.rectangle(annotated, (x1, y2 + 4), (x1 + w + 16, y2 + h + 14), (230, 230, 230), -1)
-        cv2.rectangle(annotated, (x1, y2 + 4), (x1 + w + 16, y2 + h + 14), (180, 180, 180), 1)
-        cv2.putText(annotated, label, (x1 + 8, y2 + h + 6),
-                    cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), thick, cv2.LINE_AA)
-
+        
     annotated = cv2.resize(annotated, (DISPLAY_W, DISPLAY_H))
     combined  = np.hstack([annotated, draw_panel(detections, ocr_labels)])
 

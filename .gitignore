@@ -2,3 +2,4 @@ venv/
 weights/
 datasets/
 yolo11/
+results/

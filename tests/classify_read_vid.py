@@ -1,6 +1,7 @@
 """
 Video inference + text classification.
 Classifies detected text into: bee, butterfly, ladybug.
+EasyOCR runs in a background thread — no video delay.
 
 Controls:
   Q        — quit
@@ -11,12 +12,14 @@ Controls:
 import cv2
 import easyocr
 import numpy as np
+import threading
 from ultralytics import YOLO
 
 VIDEO_PATH      = "datasets/test/IMG_9221.mp4"
 CONF_THRESHOLD  = 0.4
 TEXT_CLASS_NAME = "text"
 DISPLAY_W, DISPLAY_H, PANEL_W = 600, 800, 260
+EVERY_YOLO = 2
 
 INSECT_KEYWORDS = {
     "bee":       ["bee", "be", "bees", "ee"],
@@ -24,9 +27,62 @@ INSECT_KEYWORDS = {
     "ladybug":   ["ladybug", "la", "lady", "lad", "ladyb", "ladybu", "ladybugg", "adybug", "adybu", "adyb", "bug"],
 }
 
-model  = YOLO("weights/best_n.pt")
-reader = easyocr.Reader(["en"])
+model  = YOLO("weights/best_n2.pt")
+reader = easyocr.Reader(["en"], gpu=False)
 
+
+#  --- OCR Thread 
+
+class OCRWorker:
+    """
+    Runs EasyOCR in a background thread.
+    Main loop submits crops via submit() and reads
+    results via get_latest() without ever blocking.
+    """
+    def __init__(self):
+        self._lock        = threading.Lock()
+        self._pending     = None   # next crop+box to process
+        self._latest      = []     # last finished OCR results
+        self._running     = True
+        self._thread      = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def submit(self, frame: np.ndarray, text_boxes: list):
+        """Submit a new frame + list of text boxes. Drops if busy."""
+        with self._lock:
+            self._pending = (frame.copy(), text_boxes)
+
+    def get_latest(self) -> list:
+        """Return latest OCR results (box, raw_text, insect_class)."""
+        with self._lock:
+            return self._latest
+
+    def stop(self):
+        self._running = False
+
+    def _loop(self):
+        while self._running:
+            job = None
+            with self._lock:
+                if self._pending is not None:
+                    job, self._pending = self._pending, None
+
+            if job is None:
+                threading.Event().wait(0.01)  # idle sleep 10ms
+                continue
+
+            frame, text_boxes = job
+            results = []
+            for box in text_boxes:
+                raw_text     = run_ocr_on_crop(frame, box)
+                insect_class = classify_text(raw_text)
+                results.append((box, raw_text, insect_class))
+
+            with self._lock:
+                self._latest = results
+
+
+#  --- Helpers
 
 def classify_text(raw_text: str) -> str:
     text = raw_text.lower()
@@ -101,6 +157,8 @@ def draw_panel(detections: list, ocr_labels: list) -> np.ndarray:
     return panel
 
 
+#  --- Predict
+
 def predict_video(video_path: str):
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
@@ -108,8 +166,9 @@ def predict_video(video_path: str):
 
     cap.set(cv2.CAP_PROP_BUFFERSIZE, 3)
 
-    frame_idx    = 0
-    paused       = False
+    ocr_worker    = OCRWorker()
+    frame_idx     = 0
+    paused        = False
     last_combined = None
 
     cv2.namedWindow("YOLO + OCR", cv2.WINDOW_NORMAL)
@@ -121,37 +180,51 @@ def predict_video(video_path: str):
             if not ret:
                 break
 
-            if frame_idx % 10 == 0:
-                results     = model(frame, conf=CONF_THRESHOLD, verbose=False)[0]
+            if frame_idx % EVERY_YOLO == 0:
+                results     = model(frame, conf=CONF_THRESHOLD, verbose=False, imgsz=320)[0]
                 annotated   = results.plot()
                 class_names = model.names
-                detections, ocr_labels = [], []
+                detections  = []
+                text_boxes  = []
 
                 for box, cls_id, conf in zip(results.boxes.xyxy, results.boxes.cls, results.boxes.conf):
                     class_name = class_names[int(cls_id)]
-                    ocr_class  = None
+                    detections.append((class_name, float(conf), None))
                     if class_name.lower() == TEXT_CLASS_NAME:
-                        raw_text  = run_ocr_on_crop(frame, box)
-                        ocr_class = classify_text(raw_text)
-                        ocr_labels.append((box, raw_text, ocr_class))
-                    detections.append((class_name, float(conf), ocr_class))
+                        text_boxes.append(box)
 
-                for box, _, insect_class in ocr_labels:
-                    x1, y1, x2, y2 = map(int, box)
-                    label = insect_class.upper()
-                    scale, thick = 1.0, 2
-                    (w, h), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
-                    cv2.rectangle(annotated, (x1, y2 + 4), (x1 + w + 16, y2 + h + 14), (230, 230, 230), -1)
-                    cv2.putText(annotated, label, (x1 + 8, y2 + h + 6),
-                                cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), thick, cv2.LINE_AA)
+                # submit text crops to background thread — non-blocking
+                if text_boxes:
+                    ocr_worker.submit(frame, text_boxes)
 
-                last_combined = np.hstack([cv2.resize(annotated, (DISPLAY_W, DISPLAY_H)), draw_panel(detections, ocr_labels)])
+                # read latest OCR result 
+                ocr_labels = ocr_worker.get_latest()
 
-            cv2.imshow("YOLO + OCR", last_combined.copy() if last_combined is not None else cv2.resize(frame, (DISPLAY_W + PANEL_W, DISPLAY_H)))
+                # match OCR results back to detections for panel display
+                ocr_map = {tuple(map(int, b)): (r, c) for b, r, c in ocr_labels}
+                detections_with_ocr = []
+                for class_name, conf, _ in detections:
+                    ocr_class = None
+                    if class_name.lower() == TEXT_CLASS_NAME:
+                        for box in text_boxes:
+                            key = tuple(map(int, box))
+                            if key in ocr_map:
+                                ocr_class = ocr_map[key][1]
+                    detections_with_ocr.append((class_name, conf, ocr_class))
+
+                last_combined = np.hstack([
+                    cv2.resize(annotated, (DISPLAY_W, DISPLAY_H)),
+                    draw_panel(detections_with_ocr, ocr_labels),
+                ])
+
+            if last_combined is not None:
+                cv2.imshow("YOLO + OCR", last_combined)
+
             frame_idx += 1
 
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q"):
+            ocr_worker.stop()
             break
         elif key == ord("s") and last_combined is not None:
             fname = f"frame_{frame_idx:04d}.jpg"
