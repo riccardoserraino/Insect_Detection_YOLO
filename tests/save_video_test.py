@@ -13,8 +13,8 @@ from ultralytics import YOLO
 
 #  --- Config
 
-VIDEO_IN   = "datasets/test/IMG_9197.mp4"
-VIDEO_OUT  = "results/newsave.mp4"
+VIDEO_IN   = "datasets/test/IMG_9221.mp4"
+VIDEO_OUT  = "results/v2.mp4"
 MODEL_PATH = "weights/best_n2.pt"
 
 CONF    = 0.4

@@ -4,10 +4,10 @@ export_onnx.py — export YOLO model to ONNX (Jetson-friendly)
 
 from ultralytics import YOLO
 
-MODEL_PATH = "runs/v2/weights/best.pt"  # change version name
+# Load model
+model = YOLO("weights/best_n.pt")
 
-model = YOLO(MODEL_PATH)
-
+# Export ONNX
 model.export(
     format="onnx",
     imgsz=640,          # fixed input size (important)
@@ -17,4 +17,4 @@ model.export(
     half=True,          # FP16 for speed
 )
 
-print("ONNX export done.")
+print(f"ONNX export done.")
