@@ -94,4 +94,4 @@ python tests/test_script.py
 ```
 
 ### Export
-Exporting the model to the format required by the camera you are using can be done with Ultralytics built-in functions or, in case you are using Luxonics cameras, directly by the camera website.
+Exporting the model to the format required by the camera you are using can be done with Ultralytics built-in functions or, in case you are using Luxonis cameras, directly by the camera website.
