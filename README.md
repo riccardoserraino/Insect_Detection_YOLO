@@ -43,6 +43,7 @@ INSEC.../
 │   └── tune.py                # Automated hyperparameter search with ultralytics built-in function
 │
 ├── inference/                           # Local inference of the trained models
+│   ├── info.txt                         # Info file for this folder
 │   ├── classify_pic.py                  # Single image inference (no OCR)
 │   ├── classify_read_pic.py             # Single image inference + EasyOCR
 │   ├── classify_read_vid.py             # Single video inference + EasyOCR
