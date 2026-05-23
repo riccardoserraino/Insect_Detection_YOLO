@@ -12,7 +12,7 @@ import easyocr
 import numpy as np
 from ultralytics import YOLO
 
-IMAGE_PATH      = "datasets/test/IMG_9206.JPG"
+IMAGE_PATH      = "data/test/IMG_9206.JPG"
 CONF_THRESHOLD  = 0.4
 TEXT_CLASS_NAME = "text"
 DISPLAY_W, DISPLAY_H, PANEL_W = 600, 800, 260

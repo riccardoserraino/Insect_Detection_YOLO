@@ -1,0 +1,7 @@
+NOTE: 
+The files contained in this folder are just example files 
+if one is using specific server environment for tuning/training 
+purposes, it is not part of tuning/training pipeline. 
+Consider also that if different versions of YOLO have to be used 
+using this exact configuration may cause conflicts, so Dockerfile 
+and docker-compose.yaml shall be changed accordingly.

@@ -24,15 +24,23 @@ When a **text** region is detected, **EasyOCR** is triggered to read it and re-c
 INSEC.../
 │
 ├── datasets/
-│   ├── version_11.zip
+│   ├── version_f1.zip
 │   └── test/                   # Data explicitly used for testing
 │       ├── video1/
 │       ├── img1/
 |       └── ...
-│
+├── docker/
+│   ├── info.txt                # Info file for this folder
+│   ├── Dockerfile
+│   ├── docker-compose.yaml
+│   ├── build.sh
+│   ├── start.sh
+│   ├── attach.sh
+│   └── stop.sh
+|│
 ├── scripts/
 │   ├── train.py               # Fine-tune YOLOv11 on custom dataset
-│   └── tune.py                # Automated hyperparameter search
+│   └── tune.py                # Automated hyperparameter search with ultralytics built-in function
 │
 ├── inference/                           # Local inference of the trained models
 │   ├── classify_pic.py                  # Single image inference (no OCR)
@@ -40,10 +48,11 @@ INSEC.../
 │   ├── classify_read_vid.py             # Single video inference + EasyOCR
 │   ├── classify_read_webcam.py          # Live webcam inference + EasyOCR
 │   ├── classify_vid.py                  # Single video inference (no OCR)
-│   └── classify_webcam.py               # Live webcam inference (no OCR)
+│   ├── classify_webcam.py               # Live webcam inference (no OCR)
+│   └── save_video_test.py               # Save complete inference video results
 │
 ├── weights/                   # Trained model weights
-├── venv/
+├── .venv/
 ├── requirements.txt
 ├── setup.sh
 └── .gitignore

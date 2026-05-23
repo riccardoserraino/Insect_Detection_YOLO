@@ -10,7 +10,7 @@ Controls:
 import cv2
 from ultralytics import YOLO
 
-IMAGE_PATH = "datasets/test/IMG_9206.JPG"
+IMAGE_PATH = "data/test/IMG_9206.JPG"
 model = YOLO("weights/best_n.pt")
 
 

@@ -15,7 +15,7 @@ import numpy as np
 import threading
 from ultralytics import YOLO
 
-VIDEO_PATH      = "datasets/test/IMG_9197.mp4"
+VIDEO_PATH      = "data/test/giuls.mp4"
 CONF_THRESHOLD  = 0.4
 TEXT_CLASS_NAME = "text"
 DISPLAY_W, DISPLAY_H, PANEL_W = 600, 800, 260
@@ -27,7 +27,7 @@ INSECT_KEYWORDS = {
     "ladybug":   ["ladybug", "la", "lady", "lad", "ladyb", "ladybu", "ladybugg", "adybug", "adybu", "adyb", "bug"],
 }
 
-model  = YOLO("../best.pt")
+model  = YOLO("weights/yolo11/best_n.pt")
 reader = easyocr.Reader(["en"], gpu=False)
 
 

@@ -3,13 +3,13 @@ from ultralytics import YOLO
 
 # --- Settings
 
-BASE_WEIGHTS = "../weights/yolo/yolo11s.pt"
-DATA         = "../datasets/InsectsFRE/data.yaml"      # change path to dataset.yaml path
+BASE_WEIGHTS = "../weights/yolo11/best_n.pt"
+DATA = "../datasets/version_11/version_f1/data.yaml"
 
-EPOCHS       = 100
+EPOCHS       = 20
 IMGSZ        = 640
-BATCH        = 16
-DEVICE       = "0"
+BATCH        = 8
+DEVICE       = "cpu"
 
 # --- Optimization
 
@@ -44,7 +44,7 @@ CLOSE_MOSAIC = 10                # disable mosaic in last N epochs (stabilize tr
 
 # --- Reproducibility & logging
 
-SEED         = 42                # ensures reproducible results
+SEED         = 0                # ensures reproducible results
 VERBOSE      = True              # print detailed training logs
 SAVE_PERIOD  = 10                # save checkpoints every N epochs
 PLOTS        = True              # save training curves (loss, mAP, etc.)
@@ -88,8 +88,8 @@ model.train(
     save_period=SAVE_PERIOD,     # intermediate checkpoints
     plots=PLOTS,                 # saves loss/mAP curves in runs/
 
-    name="train2",                   # change version name
-    project="/results/results3",
+    name="train_n_bestn",                   # change version name
+    project="../results/results3",
 )
 
 print("\nDone Training.")

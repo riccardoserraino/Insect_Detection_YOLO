@@ -1,0 +1,10 @@
+NOTE: 
+the following script are computationally heavy if your laptop does not have dedicate GPU: 
+- classify_pic.py
+- classify_vid.py
+- classify_webcam.py
+- classify_read_pic.py
+- classify_read_vid.py
+- classify_read_webcam.py
+hence, we suggest using save_video_test.py to test classification and observer the result 
+a posteriori on the test video u personally recorded.

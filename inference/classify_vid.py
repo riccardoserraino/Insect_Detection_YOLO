@@ -10,8 +10,8 @@ Controls:
 import cv2
 from ultralytics import YOLO
 
-VIDEO_PATH = "datasets/test/IMG_9197.mp4"
-model = YOLO("weights/best_n.pt")
+VIDEO_PATH = "data/test/giuls.mp4"
+model = YOLO("weights/yolo11/best_n.pt")
 
 def predict_video(video_path: str):
     cap = cv2.VideoCapture(video_path)
@@ -26,7 +26,7 @@ def predict_video(video_path: str):
     last_annotated = None
 
     cv2.namedWindow("YOLO Video", cv2.WINDOW_NORMAL)
-    cv2.resizeWindow("YOLO Video", 600, 800)
+    cv2.resizeWindow("YOLO Video", 1600, 800)
 
     while True:
         if not paused:
@@ -38,7 +38,7 @@ def predict_video(video_path: str):
                 last_annotated = model(frame, conf=0.4, verbose=False)[0].plot()
 
             src = last_annotated.copy() if last_annotated is not None else frame
-            annotated = cv2.resize(src, (600, 800))
+            annotated = cv2.resize(src, (1600, 800))
             cv2.imshow("YOLO Video", annotated)
             frame_idx += 1
 

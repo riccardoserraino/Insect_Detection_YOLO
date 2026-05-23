@@ -1,22 +1,20 @@
 from ultralytics import YOLO
 
 # --- Base model
-
-BASE_WEIGHTS = "../weights/yolo/yolo11n.pt"
-DATA         = "../datasets/InsectsFRE/data.yaml"  # change path to dataset.yaml path
+BASE_WEIGHTS = "../weights/yolo11/yolo11s.pt"
+DATA = "../datasets/version_11/version_f1/data.yaml"
 
 model = YOLO(BASE_WEIGHTS)
 
 # --- Search space
-
 search_space = {
 
     # --- Learning rate
-    "lr0": (1e-5, 1e-2),         
-    "lrf": (0.01, 0.2),          # final LR fraction
+    "lr0": (1e-5, 1e-2),
+    "lrf": (0.01, 0.2),
 
     # --- Optimization behavior
-    "momentum": (0.85, 0.97),    # typical stable range
+    "momentum": (0.85, 0.97),
     "weight_decay": (1e-5, 1e-3),
 
     # --- Warmup
@@ -24,34 +22,45 @@ search_space = {
     "warmup_momentum": (0.7, 0.95),
 
     # --- Regularization
-    "dropout": (0.0, 0.3),       # helps small datasets
+    "dropout": (0.0, 0.3),
 }
 
 # --- Tuning execution
-
 results = model.tune(
     data=DATA,
-    epochs=10,             # shorter runs → faster exploration
-    iterations=25,         # increase if gpus available
+
+    # Better compromise
+    epochs=45,
+    iterations=4,
+
+    # Early stopping
+    patience=10,
+
     space=search_space,
 
-    optimizer="Adam",       # fixed
+    optimizer="Adam",
 
-    # Augmentations off (already done in Roboflow)
-    hsv_h=0.0, hsv_s=0.0, hsv_v=0.0,
-    fliplr=0.0, mosaic=0.0,
+    # Augmentations off
+    hsv_h=0.0,
+    hsv_s=0.0,
+    hsv_v=0.0,
+    fliplr=0.0,
+    mosaic=0.0,
 
-    plots=True,             # visualize tuning evolution
-    save=True,              # save best configs
-    val=True,               # evaluate each trial
+    plots=True,
+    save=True,
+    val=True,
 
     amp=False,
 
-    device="1",
-    name="tune_exp",     # if new experiment change version
-    project="/results/results2",
+    seed = 42,
 
-    resume=True,            # continue if interrupted
+    device="cpu",
+
+    name="tune_exp",
+    project="../results/results4",
+
+    resume=True,
     verbose=True,
 )
 

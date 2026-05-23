@@ -1,0 +1,50 @@
+services:
+  farm:
+    shm_size: 128g
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+        USER_NAME: ${USER:-user}
+    container_name: ${USER:-user}-farm-container
+    hostname: randwjik
+    image: ${USER:-user}/farm:latest
+
+    runtime: nvidia
+
+    environment:
+      - SHELL=/bin/bash
+      - XDG_RUNTIME_DIR=/run/user/${USER_ID:-1000}
+      - NVIDIA_VISIBLE_DEVICES=1                                 # <=========================== CHANGE THIS TO YOUR GPU ID
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - USER_ID=${USER_ID:-1000}
+      - GROUP_ID=${GROUP_ID:-1000}
+      - USER_NAME=${USER_NAME:-user}
+
+    # Pin to logical CPU IDs 88–95 (example). Use your own list/range.
+    cpuset: "4-7"                                                        # <=========================== CHANGE THIS TO YOUR CPU ID
+
+    # Do NOT run privileged, and do NOT mount /dev
+    privileged: false
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+
+      - ./:/farm
+      - /media:/media
+      - /home/${USER}/.ssh:/home/${USER}/.ssh
+      
+      - /home/${USER}/datasets/shared/InsectsFRE:/farm/datasets/InsectsFRE
+
+      - /megaverse/storage/${USER}:/farm/results
+
+
+    working_dir: /farm
+
