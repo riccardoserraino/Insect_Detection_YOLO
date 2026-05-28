@@ -37,7 +37,7 @@ INSEC.../
 │   ├── start.sh
 │   ├── attach.sh
 │   └── stop.sh
-|│
+|
 ├── scripts/
 │   ├── train.py               # Fine-tune YOLOv11 on custom dataset
 │   └── tune.py                # Automated hyperparameter search with ultralytics built-in function
